@@ -257,7 +257,7 @@ Tools must not reject documents containing `x-` fields. Extension fields must no
 }
 ```
 
-The above Grafo document renders to:
+The above Grafo document renders to Mermaid:
 
 ```mermaid
 flowchart TD
