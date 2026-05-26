@@ -1,0 +1,48 @@
+{
+  "version": "0.3",
+  "id": "web-platform",
+  "title": "Web Platform Architecture",
+  "description": "Standard web application with API gateway, services, and data stores",
+  "direction": "TD",
+  "nodes": {
+    "clients": {
+      "title": "Clients",
+      "type": "group",
+      "nodes": {
+        "web": { "title": "Web App" },
+        "mobile": { "title": "Mobile App" }
+      }
+    },
+    "backend": {
+      "title": "Backend",
+      "type": "group",
+      "nodes": {
+        "gateway": { "title": "API Gateway", "type": "gateway" },
+        "auth": { "title": "Auth Service", "type": "service" },
+        "users": { "title": "User Service", "type": "service" },
+        "orders": { "title": "Order Service", "type": "service" }
+      },
+      "edges": {
+        "gw-auth": { "from": "gateway", "to": "auth", "label": "authenticate", "type": "request" },
+        "gw-users": { "from": "gateway", "to": "users", "type": "request" },
+        "gw-orders": { "from": "gateway", "to": "orders", "type": "request" }
+      }
+    },
+    "data": {
+      "title": "Data Layer",
+      "type": "group",
+      "nodes": {
+        "postgres": { "title": "PostgreSQL", "type": "database" },
+        "redis": { "title": "Redis", "type": "cache" },
+        "queue": { "title": "Task Queue", "type": "queue" }
+      }
+    }
+  },
+  "edges": {
+    "web-gw": { "from": "clients.web", "to": "backend.gateway", "type": "request" },
+    "mobile-gw": { "from": "clients.mobile", "to": "backend.gateway", "type": "request" },
+    "users-pg": { "from": "backend.users", "to": "data.postgres", "type": "query" },
+    "orders-pg": { "from": "backend.orders", "to": "data.postgres", "type": "query" },
+    "orders-queue": { "from": "backend.orders", "to": "data.queue", "label": "enqueue job", "type": "async" }
+  }
+}
