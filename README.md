@@ -211,15 +211,15 @@ Tools must not reject documents containing `x-` fields. Extension fields must no
   "version": "0.3",
   "id": "web-platform",
   "title": "Web Platform Architecture",
-  "description": "Standard web application with API gateway, services, and data stores",
+  "description": "Web application with API gateway, backend services, and data stores",
   "direction": "TD",
   "nodes": {
     "clients": {
       "title": "Clients",
       "type": "group",
       "nodes": {
-        "web": { "title": "Web App" },
-        "mobile": { "title": "Mobile App" }
+        "web": { "title": "Web App", "type": "system" },
+        "mobile": { "title": "Mobile App", "type": "system" }
       }
     },
     "backend": {
@@ -250,6 +250,7 @@ Tools must not reject documents containing `x-` fields. Extension fields must no
   "edges": {
     "web-gw": { "from": "clients.web", "to": "backend.gateway", "type": "request" },
     "mobile-gw": { "from": "clients.mobile", "to": "backend.gateway", "type": "request" },
+    "auth-redis": { "from": "backend.auth", "to": "data.redis", "label": "session lookup", "type": "query" },
     "users-pg": { "from": "backend.users", "to": "data.postgres", "type": "query" },
     "orders-pg": { "from": "backend.orders", "to": "data.postgres", "type": "query" },
     "orders-queue": { "from": "backend.orders", "to": "data.queue", "label": "enqueue job", "type": "async" }
@@ -281,6 +282,7 @@ flowchart TD
     end
     clients_web --> backend_gateway
     clients_mobile --> backend_gateway
+    backend_auth -->|session lookup| data_redis
     backend_users --> data_postgres
     backend_orders --> data_postgres
     backend_orders -..->|enqueue job| data_queue

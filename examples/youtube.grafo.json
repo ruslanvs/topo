@@ -1,0 +1,87 @@
+{
+  "version": "0.3",
+  "id": "video-platform",
+  "title": "Video Platform Architecture",
+  "description": "YouTube-like system with upload ingestion, metadata pipeline, and content delivery",
+  "direction": "TD",
+  "nodes": {
+    "clients": {
+      "title": "Clients",
+      "type": "group",
+      "nodes": {
+        "creator": { "title": "Creator", "type": "person" },
+        "web": { "title": "Web Player", "type": "system" },
+        "mobile": { "title": "Mobile App", "type": "system" }
+      }
+    },
+    "ingestion": {
+      "title": "Ingestion",
+      "type": "group",
+      "nodes": {
+        "upload-api": { "title": "Upload API", "type": "api" },
+        "upload-processor": { "title": "Upload Processor", "type": "worker" },
+        "transcode-queue": { "title": "Transcode Queue", "type": "queue" },
+        "transcoder": { "title": "Transcoder", "type": "worker" },
+        "thumbnailer": { "title": "Thumbnail Generator", "type": "worker" }
+      },
+      "edges": {
+        "processor-queue": { "from": "upload-processor", "to": "transcode-queue", "type": "publish" },
+        "transcode-pull": { "from": "transcoder", "to": "transcode-queue", "type": "subscribe" },
+        "thumbnail-pull": { "from": "thumbnailer", "to": "transcode-queue", "type": "subscribe" }
+      }
+    },
+    "metadata": {
+      "title": "Metadata",
+      "type": "group",
+      "nodes": {
+        "catalog": { "title": "Video Catalog", "type": "service" },
+        "search": { "title": "Search Service", "type": "service" },
+        "recs": { "title": "Recommendations", "type": "service" },
+        "video-db": { "title": "Video DB", "type": "database" },
+        "search-index": { "title": "Search Index", "type": "database" }
+      },
+      "edges": {
+        "catalog-db": { "from": "catalog", "to": "video-db", "type": "query" },
+        "catalog-index": { "from": "catalog", "to": "search-index", "label": "index update", "type": "async" },
+        "search-query": { "from": "search", "to": "search-index", "type": "query" },
+        "recs-db": { "from": "recs", "to": "video-db", "type": "query" }
+      }
+    },
+    "delivery": {
+      "title": "Delivery",
+      "type": "group",
+      "nodes": {
+        "streaming": { "title": "Streaming API", "type": "api" },
+        "cdn": { "title": "CDN", "type": "cache" }
+      },
+      "edges": {
+        "cdn-miss": { "from": "cdn", "to": "streaming", "label": "cache miss", "type": "request" }
+      }
+    },
+    "storage": {
+      "title": "Blob Storage",
+      "type": "group",
+      "nodes": {
+        "raw": { "title": "Raw Videos", "type": "storage" },
+        "encoded": { "title": "Encoded Videos", "type": "storage" },
+        "thumbnails": { "title": "Thumbnails", "type": "storage" }
+      }
+    }
+  },
+  "edges": {
+    "creator-api": { "from": "clients.creator", "to": "ingestion.upload-api", "label": "request upload URL", "type": "request" },
+    "api-presign": { "from": "ingestion.upload-api", "to": "storage.raw", "label": "generate pre-signed URL", "type": "request" },
+    "creator-upload": { "from": "clients.creator", "to": "storage.raw", "label": "multipart upload", "type": "flow" },
+    "raw-event": { "from": "storage.raw", "to": "ingestion.upload-processor", "label": "upload complete", "type": "event" },
+    "processor-catalog": { "from": "ingestion.upload-processor", "to": "metadata.catalog", "label": "register metadata", "type": "request" },
+    "transcoder-read": { "from": "ingestion.transcoder", "to": "storage.raw", "type": "query" },
+    "transcoder-write": { "from": "ingestion.transcoder", "to": "storage.encoded", "type": "flow" },
+    "thumbnailer-read": { "from": "ingestion.thumbnailer", "to": "storage.raw", "type": "query" },
+    "thumbnailer-write": { "from": "ingestion.thumbnailer", "to": "storage.thumbnails", "type": "flow" },
+    "web-cdn": { "from": "clients.web", "to": "delivery.cdn", "type": "request" },
+    "mobile-cdn": { "from": "clients.mobile", "to": "delivery.cdn", "type": "request" },
+    "streaming-encoded": { "from": "delivery.streaming", "to": "storage.encoded", "type": "query" },
+    "web-search": { "from": "clients.web", "to": "metadata.search", "type": "request" },
+    "mobile-recs": { "from": "clients.mobile", "to": "metadata.recs", "type": "request" }
+  }
+}

@@ -2,15 +2,15 @@
   "version": "0.3",
   "id": "web-platform",
   "title": "Web Platform Architecture",
-  "description": "Standard web application with API gateway, services, and data stores",
+  "description": "Web application with API gateway, backend services, and data stores",
   "direction": "TD",
   "nodes": {
     "clients": {
       "title": "Clients",
       "type": "group",
       "nodes": {
-        "web": { "title": "Web App" },
-        "mobile": { "title": "Mobile App" }
+        "web": { "title": "Web App", "type": "system" },
+        "mobile": { "title": "Mobile App", "type": "system" }
       }
     },
     "backend": {
@@ -41,6 +41,7 @@
   "edges": {
     "web-gw": { "from": "clients.web", "to": "backend.gateway", "type": "request" },
     "mobile-gw": { "from": "clients.mobile", "to": "backend.gateway", "type": "request" },
+    "auth-redis": { "from": "backend.auth", "to": "data.redis", "label": "session lookup", "type": "query" },
     "users-pg": { "from": "backend.users", "to": "data.postgres", "type": "query" },
     "orders-pg": { "from": "backend.orders", "to": "data.postgres", "type": "query" },
     "orders-queue": { "from": "backend.orders", "to": "data.queue", "label": "enqueue job", "type": "async" }
